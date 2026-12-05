@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Česky s láskou ❤️</title>
+  <style>
+    :root {
+      --bg: #fff8f6;
+      --card: #ffffff;
+      --primary: #e11d48;
+      --primary-soft: #ffe4e6;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --ok: #059669;
+      --border: #f3e8e8;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      text-align: center;
+      padding: 8px 0 2px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      color: var(--primary);
+    }
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .topics {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .topic-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .topic-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .progress-bar {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+
+    .card-wrap {
+      perspective: 1000px;
+      height: 270px;
+      cursor: pointer;
+    }
+    .card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transition: transform 0.5s;
+      transform-style: preserve-3d;
+    }
+    .card.flipped { transform: rotateY(180deg); }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(225, 29, 72, 0.08);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+    }
+    .back {
+      transform: rotateY(180deg);
+      background: #fffdfd;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .cz-word {
+      font-size: 1.7rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .phonetic {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .vi-word {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .example {
+      font-size: 0.92rem;
+      color: var(--text);
+      background: #f9fafb;
+      padding: 10px 12px;
+      border-radius: 12px;
+      width: 100%;
+      line-height: 1.4;
+    }
+
+    .speak-btn {
+      border: none;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr 1fr;
+      gap: 10px;
+    }
+    button.nav {
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 12px;
+      border-radius: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    button.learned {
+      background: var(--ok);
+      color: #fff;
+      border-color: var(--ok);
+    }
+
+    .love-note {
+      background: #fff;
+      border: 1px dashed #fda4af;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      color: #4b5563;
+      text-align: center;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Česky s láskou ❤️</h1>
+      <p>Mỗi ngày vài câu tiếng Séc nhỏ xinh cho em</p>
+    </header>
+
+    <div class="topics" id="topics"></div>
+
+    <div class="progress-bar">
+      <span id="counter">Thẻ 1 / 1</span>
+      <span id="learnedCount">Đã thuộc: 0</span>
+    </div>
+
+    <div class="card-wrap" onclick="flipCard()">
+      <div class="card" id="card">
+        <div class="face front">
+          <span class="badge" id="cardTopic">Chủ đề</span>
+          <div>
+            <div class="cz-word" id="czWord">Ahoj!</div>
+            <div class="phonetic" id="hintText">(Bấm vào thẻ để xem nghĩa)</div>
+          </div>
+          <button class="speak-btn" onclick="event.stopPropagation(); speakCurrent()">🔊 Nghe phát âm</button>
+        </div>
+
+        <div class="face back">
+          <span class="badge">Nghĩa tiếng Việt</span>
+          <div class="vi-word" id="viWord">Xin chào!</div>
+          <div class="example" id="exampleBox">Ví dụ...</div>
+          <button class="speak-btn" onclick="event.stopPropagation(); speakExample()">🔊 Nghe câu ví dụ</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="nav" onclick="prevCard()">← Trước</button>
+      <button class="nav" id="learnedBtn" onclick="toggleLearned()">✓ Đánh dấu thuộc</button>
+      <button class="nav" onclick="nextCard()">Tiếp →</button>
+    </div>
+
+    <div class="love-note" id="loveNote">
+      💌 <strong>Míluju tě!</strong> Học từ từ thôi nhé, sai cũng không sao vì có anh ở đây rồi.
+    </div>
+  </div>
+
+  <script>
+    // 1. KHO TỪ VỰNG (Bạn chỉ cần thêm/sửa các dòng ở đây)
+    const CARDS = [
+      { id: 1, topic: "Ngọt ngào", cz: "Miluju tě", vi: "Anh yêu em / Em yêu anh", exCz: "Moc tě miluju, lásko.", exVi: "Anh yêu em rất nhiều, tình yêu của anh." },
+      { id: 2, topic: "Ngọt ngào", cz: "Dobré ráno, lásko", vi: "Chào buổi sáng, tình yêu", exCz: "Dobré ráno, jak ses vyspala?", exVi: "Chào buổi sáng, em ngủ có ngon không?" },
+      { id: 3, topic: "Ngọt ngào", cz: "Chybíš mi", vi: "Anh nhớ em / Em nhớ anh", exCz: "Už se těším, až tě uvidím.", exVi: "Anh mong sớm được gặp em rồi." },
+      { id: 4, topic: "Giao tiếp", cz: "Jak se máš?", vi: "Bạn/Em khỏe không?", exCz: "Mám se dobře, děkuju.", exVi: "Mình khỏe, cảm ơn nhé." },
+      { id: 5, topic: "Giao tiếp", cz: "Můžeš to zopakovat?", vi: "Bạn nhắc lại giúp mình được không?", exCz: "Promiň, nerozumím. Můžeš to zopakovat pomalu?", exVi: "Xin lỗi, mình không hiểu. Bạn nói lại chậm hơn được không?" },
+      { id: 6, topic: "Mua sắm", cz: "Kolik to stojí?", vi: "Cái này bao nhiêu tiền?", exCz: "Dobrý den, kolik to prosím stojí?", exVi: "Xin chào, cho hỏi cái này bao nhiêu tiền ạ?" },
+      { id: 7, topic: "Mua sắm", cz: "Zaplatím kartou", vi: "Tôi trả bằng thẻ", exCz: "Účtenku nepotřebuju, děkuju.", exVi: "Tôi không cần hóa đơn đâu, cảm ơn." },
+      { id: 8, topic: "Đi lại", cz: "Kde je zastávka?", vi: "Trạm dừng ở đâu?", exCz: "Promiňte, kde je nejbližší zastávka tramvaje?", exVi: "Xin lỗi, trạm xe điện gần nhất ở đâu ạ?" }
+    ];
+
+    let currentTopic = "Tất cả";
+    let currentIndex = 0;
+    let learnedIds = JSON.parse(localStorage.getItem("cz_learned") || "[]");
+
+    const topics = ["Tất cả", ...new Set(CARDS.map(c => c.topic))];
+
+    function getFilteredCards() {
+      return currentTopic === "Tất cả"
+        ? CARDS
+        : CARDS.filter(c => c.topic === currentTopic);
+    }
+
+    function renderTopics() {
+      const box = document.getElementById("topics");
+      box.innerHTML = topics.map(t => `
+        <button class="topic-btn ${t === currentTopic ? "active" : ""}" onclick="selectTopic('${t}')">
+          ${t}
+        </button>
+      `).join("");
+    }
+
+    function selectTopic(topic) {
+      currentTopic = topic;
+      currentIndex = 0;
+      document.getElementById("card").classList.remove("flipped");
+      renderTopics();
+      renderCard();
+    }
+
+    function renderCard() {
+      const list = getFilteredCards();
+      const item = list[currentIndex];
+      if (!item) return;
+
+      document.getElementById("cardTopic").textContent = item.topic;
+      document.getElementById("czWord").textContent = item.cz;
+      document.getElementById("viWord").textContent = item.vi;
+      document.getElementById("exampleBox").innerHTML = `<strong>${item.exCz}</strong><br><span style="color:#6b7280">${item.exVi}</span>`;
+      document.getElementById("counter").textContent = `Thẻ ${currentIndex + 1} / ${list.length}`;
+      document.getElementById("learnedCount").textContent = `Đã thuộc: ${learnedIds.length} / ${CARDS.length}`;
+
+      const isLearned = learnedIds.includes(item.id);
+      const btn = document.getElementById("learnedBtn");
+      btn.textContent = isLearned ? "★ Đã thuộc" : "✓ Đánh dấu thuộc";
+      btn.classList.toggle("learned", isLearned);
+    }
+
+    function flipCard() {
+      document.getElementById("card").classList.toggle("flipped");
+    }
+
+    function nextCard() {
+      const list = getFilteredCards();
+      currentIndex = (currentIndex + 1) % list.length;
+      document.getElementById("card").classList.remove("flipped");
+      renderCard();
+    }
+
+    function prevCard() {
+      const list = getFilteredCards();
+      currentIndex = (currentIndex - 1 + list.length) % list.length;
+      document.getElementById("card").classList.remove("flipped");
+      renderCard();
+    }
+
+    function toggleLearned() {
+      const item = getFilteredCards()[currentIndex];
+      if (!item) return;
+      if (learnedIds.includes(item.id)) {
+        learnedIds = learnedIds.filter(id => id !== item.id);
+      } else {
+        learnedIds.push(item.id);
+      }
+      localStorage.setItem("cz_learned", JSON.stringify(learnedIds));
+      renderCard();
+    }
+
+    function speakCzech(text) {
+      if (!("speechSynthesis" in window)) {
+        alert("Trình duyệt chưa hỗ trợ đọc giọng nói.");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "cs-CZ";
+      utter.rate = 0.9; // Đọc chậm hơn một chút cho dễ nghe
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakCurrent() {
+      const item = getFilteredCards()[currentIndex];
+      if (item) speakCzech(item.cz);
+    }
+
+    function speakExample() {
+      const item = getFilteredCards()[currentIndex];
+      if (item) speakCzech(item.exCz);
+    }
+
+    renderTopics();
+    renderCard();
+  </script>
+</body>
+</html>
